@@ -37,7 +37,6 @@
             background-attachment: fixed;
         }
 
-        /* Thanh cuộn đẹp (chỉ hiện trên Desktop) */
         @media (min-width: 768px) {
             ::-webkit-scrollbar { width: 8px; }
             ::-webkit-scrollbar-track { background: #0f172a; }
@@ -70,10 +69,10 @@
             font-family: 'Be Vietnam Pro', sans-serif;
         }
         
-        /* --- PRELOADER (MÀN HÌNH CHỜ) --- */
+        /* --- PRELOADER --- */
         #preloader {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: #020617; z-index: 10000; /* Z-index cao nhất để che tất cả */
+            background: #020617; z-index: 10000;
             display: flex; justify-content: center; align-items: center;
             transition: opacity 0.8s ease-out, visibility 0.8s;
         }
@@ -86,7 +85,7 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* --- SCROLL REVEAL (HIỆU ỨNG LƯỚT) --- */
+        /* --- SCROLL REVEAL --- */
         .reveal { 
             opacity: 0; transform: translateY(30px); visibility: hidden; 
             transition: all 0.6s ease-out; 
@@ -195,16 +194,34 @@
         }
 
         /* --- CERTIFICATES --- */
-        .cert-item { margin-bottom: 15px; }
-        .cert-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 10px; }
+        .cert-item { margin-bottom: 25px; }
+        .cert-header { 
+            display: flex; justify-content: space-between; align-items: flex-start; 
+            margin-bottom: 6px; gap: 10px; 
+        }
         .cert-header h3 { font-size: 1rem; color: #f8fafc; font-weight: 600; line-height: 1.4; }
         .cert-year { 
             font-size: 0.75rem; color: var(--primary); border: 1px solid rgba(14, 165, 233, 0.3); 
             padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
             background: rgba(14, 165, 233, 0.05);
         }
+        
+        /* MỚI: CSS CHO ẢNH CHỨNG CHỈ */
+        .cert-img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .cert-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
 
-        /* --- TASKBAR (FIXED: CHỈ HIỆN KHI LOAD XONG) --- */
+        /* --- TASKBAR --- */
         .taskbar {
             position: fixed; 
             left: 50%; transform: translateX(-50%);
@@ -213,19 +230,10 @@
             display: flex; gap: 8px; align-items: center; justify-content: center;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999;
             width: auto; max-width: 95%;
-            
-            /* TRẠNG THÁI MẶC ĐỊNH: ẨN XUỐNG DƯỚI */
-            bottom: -100px;
-            opacity: 0;
-            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Hiệu ứng nảy khi hiện lên */
+            bottom: -100px; opacity: 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
         }
-
-        /* KHI BODY CÓ CLASS .LOADED THÌ TASKBAR MỚI HIỆN LÊN */
-        body.loaded .taskbar {
-            bottom: 20px;
-            opacity: 1;
-            transition-delay: 0.2s; /* Chờ 1 xíu sau khi preloader tắt mới hiện */
-        }
+        body.loaded .taskbar { bottom: 20px; opacity: 1; transition-delay: 0.2s; }
 
         .task-item {
             width: 45px; height: 45px; border-radius: 12px; 
@@ -239,12 +247,10 @@
             box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); transform: translateY(-5px);
         }
 
-        /* Tooltip (Chỉ hiện trên PC) */
         @media (min-width: 1024px) {
             .task-item:hover { background: rgba(255,255,255,0.1); color: white; transform: translateY(-5px); }
             .social-btn:hover { transform: translateY(-3px); background: var(--gradient-main); color: white; }
             .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
-            
             .task-item::after {
                 content: attr(data-tooltip); position: absolute; bottom: 65px; left: 50%; transform: translateX(-50%) translateY(10px);
                 background: rgba(0,0,0,0.8); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;
@@ -253,7 +259,7 @@
             .task-item:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
         }
 
-        /* --- CHATBOX (RESPONSIVE) --- */
+        /* --- CHATBOX --- */
         .chat-box {
             position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
             width: 350px; height: 480px;
@@ -291,23 +297,17 @@
 
         footer { border-top: 1px solid rgba(255,255,255,0.05); margin-top: 40px; padding: 30px 0; text-align: center; color: var(--text-sec); }
 
-        /* --- MOBILE OPTIMIZATION --- */
         @media (max-width: 600px) {
             h1 { font-size: 2rem; }
             .subtitle { font-size: 1rem; }
             .grid-info { grid-template-columns: 1fr; } 
             .taskbar { 
                 padding: 8px 10px; gap: 5px; width: 96%;
-                /* Bottom position is handled by body.loaded .taskbar now */
                 justify-content: space-between; 
             }
             .task-item { width: 40px; height: 40px; font-size: 1.1rem; }
-            
-            /* Chatbox Fullscreen trên mobile */
-            .chat-box { 
-                width: 95%; height: 60vh; bottom: 80px; 
-                border-radius: 16px;
-            }
+            .chat-box { width: 95%; height: 60vh; bottom: 80px; border-radius: 16px; }
+            .contact-text-row { flex-direction: column; gap: 10px; }
         }
     </style>
 </head>
@@ -417,6 +417,13 @@
                         </div>
                         <p class="project-desc" data-i18n="proj2Desc">Module hỗ trợ tùy biến và can thiệp ứng dụng iOS.</p>
                     </div>
+                     <div class="project-item">
+                        <div class="project-header">
+                            <h3 data-i18n="proj3Name">🚌 Website Nhà Xe Hải Hà</h3>
+                            <a href="https://github.com/longrcb05/web-nha-xe-hai-ha.git" target="_blank" class="project-link" data-i18n="btnSource"><i class="fab fa-github"></i> Source</a>
+                        </div>
+                        <p class="project-desc" data-i18n="proj3Desc">Trang web giới thiệu dịch vụ vận tải hành khách và đặt vé trực tuyến.</p>
+                    </div>
                 </div>
             </section>
 
@@ -429,14 +436,18 @@
                             <span class="cert-year" data-i18n="cert1Date">2025</span>
                         </div>
                         <div style="font-size:0.9rem; color:#94a3b8;" data-i18n="cert1Issuer">Google for Education</div>
+                        <img src="picture1.jpg" alt="Gemini Certificate" class="cert-img">
                     </div>
-                    <hr style="border:0; border-top:1px dashed rgba(255,255,255,0.1); margin:15px 0;">
+                    
+                    <hr style="border:0; border-top:1px dashed rgba(255,255,255,0.1); margin:25px 0;">
+                    
                     <div class="cert-item">
                         <div class="cert-header">
                             <h3 data-i18n="cert2Name">📜 Hiểu về Trí tuệ Nhân tạo và Mô hình LLM dành cho Kỹ sư Mạng (AI4NE)</h3>
                             <span class="cert-year" data-i18n="cert2Date">2026</span>
                         </div>
                         <div style="font-size:0.9rem; color:#94a3b8;" data-i18n="cert2Issuer">Cisco Networking Academy</div>
+                        <img src="picture2.jpg" alt="AI4NE Certificate" class="cert-img">
                     </div>
                 </div>
             </section>
@@ -450,7 +461,7 @@
 
     <div class="chat-box" id="chatBox">
         <div class="chat-header">
-            <span data-i18n="chatTitle">Chat với AI</span>
+            <span data-i18n="chatTitle">Chat với Long AI</span>
             <i class="fas fa-times chat-close" onclick="closeChat()"></i>
         </div>
         <div class="chat-messages" id="chatMessages">
@@ -665,6 +676,7 @@
                 skillsTitle: "Kỹ Năng", projectsTitle: "Dự Án Nổi Bật",
                 proj1Name: "🎓 Quản Lý Sinh Viên", proj1Desc: "Hệ thống quản lý thông tin và điểm số sinh viên.", btnSource: "Xem Code",
                 proj2Name: "📱 Module Crack iOS", proj2Desc: "Module hỗ trợ tùy biến và can thiệp ứng dụng iOS.",
+                proj3Name: "🚌 Website Nhà Xe Hải Hà", proj3Desc: "Trang web giới thiệu dịch vụ vận tải hành khách và đặt vé trực tuyến.",
                 certsTitle: "Chứng Chỉ", cert1Name: "📜 Gemini Certified Student", cert1Issuer: "Google for Education",
                 cert2Name: "📜 Hiểu về Trí tuệ Nhân tạo và Mô hình LLM dành cho Kỹ sư Mạng (AI4NE)", cert2Issuer: "Cisco Networking Academy",
                 footerText: "Cảm ơn bạn đã ghé thăm. Hẹn gặp lại nhé :D", btnText: "EN", chatTitle: "Chat với Long AI", chatWelcome: "Chào bạn! Tôi là trợ lý ảo của Long. Tôi có thể giúp gì cho bạn?",
@@ -682,9 +694,10 @@
                 skillsTitle: "Skills", projectsTitle: "Featured Projects",
                 proj1Name: "🎓 Student Management", proj1Desc: "System for managing student information and scores.", btnSource: "View Code",
                 proj2Name: "📱 iOS Crack Module", proj2Desc: "Module supporting iOS app customization and intervention.",
+                proj3Name: "🚌 Hai Ha Bus Website", proj3Desc: "Website for passenger transport services and online ticket booking.",
                 certsTitle: "Certificates", cert1Name: "📜 Gemini Certified Student", cert1Issuer: "Google for Education",
                 cert2Name: "📜 Understanding AI and LLMs as a Network Engineer (AI4NE)", cert2Issuer: "Cisco Networking Academy",
-                footerText: "Thank you for visiting. See you again :D", btnText: "VN", chatTitle: "Chat with AI", chatWelcome: "Hi there! I'm Long's virtual assistant. How can I help you?",
+                footerText: "Thank you for visiting. See you again :D", btnText: "VN", chatTitle: "Chat with Long AI", chatWelcome: "Hi there! I'm Long's virtual assistant. How can I help you?",
                 tooltipHome: "Home", tooltipAbout: "About", tooltipEdu: "Education", tooltipSkills: "Skills", tooltipProj: "Projects", tooltipCerts: "Certificates", tooltipChat: "AI Chat"
             }
         };

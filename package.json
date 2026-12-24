@@ -1,0 +1,16 @@
+{
+  "name": "my-web-profile",
+  "version": "1.0.0",
+  "description": "Personal Portfolio of Nguyen Nhat Long (longrcb05) built with TypeScript",
+  "private": true,
+  "scripts": {
+    "dev": "esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js --watch --servedir=. --serve=5173",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js",
+    "watch": "esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,723 +1,1058 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Profile | Nguyễn Nhật Long</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* --- 1. CẤU HÌNH GIAO DIỆN HIỆN ĐẠI --- */
-        :root {
-            --bg-color: #020617;
-            --card-glass: rgba(30, 41, 59, 0.6);
-            --primary: #0ea5e9;
-            --secondary: #a855f7;
-            --text-main: #f8fafc;
-            --text-sec: #94a3b8;
-            --gradient-main: linear-gradient(135deg, #0ea5e9 0%, #a855f7 100%);
-            --glow: 0 0 15px rgba(14, 165, 233, 0.4);
-            --dock-bg: rgba(15, 23, 42, 0.9);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            font-family: 'Be Vietnam Pro', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden; 
-            padding-bottom: 120px;
-            background-image: radial-gradient(circle at 10% 20%, rgba(14, 165, 233, 0.1), transparent 20%), 
-                              radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.1), transparent 20%);
-            background-attachment: fixed;
-        }
-
-        @media (min-width: 768px) {
-            ::-webkit-scrollbar { width: 8px; }
-            ::-webkit-scrollbar-track { background: #0f172a; }
-            ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-            ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-        }
-
-        body.loaded { overflow-y: auto; }
-        a { text-decoration: none; color: inherit; transition: 0.3s; }
-        ul { list-style: none; }
-
-        /* --- CANVAS --- */
-        #canvas-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1; pointer-events: none;
-        }
-
-        .container {
-            max-width: 1000px; margin: 0 auto; padding: 0 20px;
-            position: relative; z-index: 1;
-        }
-
-        /* --- NÚT ĐỔI NGÔN NGỮ --- */
-        .lang-switch { position: absolute; top: 20px; right: 20px; z-index: 100; }
-        .lang-btn {
-            background: rgba(255, 255, 255, 0.08); color: var(--primary);
-            border: 1px solid var(--primary); padding: 6px 14px;
-            border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 0.8rem;
-            backdrop-filter: blur(10px); transition: 0.3s;
-            font-family: 'Be Vietnam Pro', sans-serif;
-        }
-        
-        /* --- PRELOADER --- */
-        #preloader {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: #020617; z-index: 10000;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.8s ease-out, visibility 0.8s;
-        }
-        .loaded #preloader { opacity: 0; visibility: hidden; }
-        .loader {
-            width: 50px; height: 50px; border: 3px solid transparent;
-            border-top-color: var(--primary); border-radius: 50%; 
-            animation: spin 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
-            border-bottom-color: var(--secondary);
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* --- SCROLL REVEAL --- */
-        .reveal { 
-            opacity: 0; transform: translateY(30px); visibility: hidden; 
-            transition: all 0.6s ease-out; 
-        }
-        .reveal.active { opacity: 1; transform: translateY(0); visibility: visible; }
-
-        /* --- HEADER --- */
-        header { text-align: center; padding: 80px 0 50px; }
-        
-        .avatar-container { 
-            position: relative; width: 150px; height: 150px; margin: 0 auto 25px; 
-            padding: 4px; background: var(--gradient-main); border-radius: 50%;
-            animation: float 6s ease-in-out infinite; box-shadow: var(--glow);
-        }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
-        .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg-color); }
-        .status {
-            position: absolute; bottom: 10px; right: 10px; background: #22c55e;
-            width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--bg-color);
-            box-shadow: 0 0 10px #22c55e;
-        }
-
-        h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
-        
-        .highlight { 
-            background: linear-gradient(to right, #0ea5e9, #a855f7, #0ea5e9);
-            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            animation: textShine 4s linear infinite;
-        }
-        @keyframes textShine { to { background-position: 200% center; } }
-
-        .subtitle { color: var(--text-sec); font-size: 1.1rem; margin-bottom: 25px; font-family: 'Be Vietnam Pro', monospace; }
-        .typewriter::after { content: '|'; animation: blink 1s infinite; color: var(--primary); }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-        .social-links { display: flex; justify-content: center; gap: 15px; margin-bottom: 35px; }
-        .social-btn {
-            width: 45px; height: 45px; background: rgba(255,255,255,0.05); border-radius: 12px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
-            border: 1px solid rgba(255,255,255,0.1); color: var(--text-sec);
-        }
-
-        .cta-btn {
-            display: inline-block; background: var(--gradient-main); color: white; 
-            padding: 12px 35px; border-radius: 50px; font-weight: 700; font-size: 1rem;
-            box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3); position: relative; overflow: hidden;
-        }
-
-        /* --- CARDS & GRID --- */
-        section { margin-bottom: 50px; scroll-margin-top: 20px; }
-        .section-title { 
-            font-size: 1.6rem; margin-bottom: 20px; border-left: 4px solid var(--primary); padding-left: 15px;
-            background: linear-gradient(90deg, rgba(14, 165, 233, 0.1), transparent);
-            padding-top: 5px; padding-bottom: 5px; border-radius: 0 8px 8px 0;
-        }
-
-        .grid-info { 
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; 
-        }
-
-        .card {
-            background: var(--card-glass); padding: 25px; border-radius: 20px; 
-            border: 1px solid rgba(255,255,255,0.08); 
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        /* --- TIMELINE --- */
-        .timeline { position: relative; padding-left: 25px; border-left: 2px dashed rgba(255,255,255,0.15); }
-        .timeline-item { margin-bottom: 30px; position: relative; }
-        .timeline-item:last-child { margin-bottom: 0; }
-        .timeline-item::before {
-            content: ''; position: absolute; left: -32px; top: 5px;
-            width: 12px; height: 12px; border-radius: 50%; background: var(--bg-color);
-            border: 2px solid var(--secondary); box-shadow: 0 0 8px var(--secondary);
-        }
-        .timeline-year { 
-            font-size: 0.8rem; color: var(--primary); font-weight: 700; 
-            background: rgba(14, 165, 233, 0.1); padding: 3px 8px; border-radius: 6px;
-            display: inline-block; margin-bottom: 6px; border: 1px solid rgba(14, 165, 233, 0.2);
-        }
-        .timeline-school { font-size: 1.1rem; color: white; font-weight: 700; margin-bottom: 4px; }
-        .timeline-desc { font-size: 0.9rem; color: var(--text-sec); }
-
-        /* --- SKILLS --- */
-        .skill-box { margin-bottom: 18px; }
-        .skill-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
-        .progress-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
-        .progress-bar { 
-            height: 100%; background: var(--gradient-main); border-radius: 10px; width: 0; 
-            transition: width 1s ease-out; position: relative;
-        }
-
-        /* --- PROJECTS --- */
-        .project-item { 
-            background: rgba(255,255,255,0.03); border-radius: 16px; padding: 18px; 
-            margin-bottom: 18px; border: 1px solid rgba(255,255,255,0.05);
-        }
-        .project-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .project-header h3 { color: var(--primary); font-size: 1.1rem; margin: 0; }
-        .project-link { 
-            color: white; font-size: 0.8rem; padding: 4px 10px; border-radius: 15px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            display: flex; align-items: center; gap: 5px; white-space: nowrap;
-        }
-
-        /* --- CERTIFICATES --- */
-        .cert-item { margin-bottom: 25px; }
-        .cert-header { 
-            display: flex; justify-content: space-between; align-items: flex-start; 
-            margin-bottom: 6px; gap: 10px; 
-        }
-        .cert-header h3 { font-size: 1rem; color: #f8fafc; font-weight: 600; line-height: 1.4; }
-        .cert-year { 
-            font-size: 0.75rem; color: var(--primary); border: 1px solid rgba(14, 165, 233, 0.3); 
-            padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
-            background: rgba(14, 165, 233, 0.05);
-        }
-        
-        /* MỚI: CSS CHO ẢNH CHỨNG CHỈ */
-        .cert-img {
-            width: 100%;
-            height: auto;
-            border-radius: 12px;
-            margin-top: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .cert-img:hover {
-            transform: scale(1.02);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-            cursor: pointer;
-        }
-
-        /* --- TASKBAR --- */
-        .taskbar {
-            position: fixed; 
-            left: 50%; transform: translateX(-50%);
-            background: var(--dock-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 8px 15px;
-            display: flex; gap: 8px; align-items: center; justify-content: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999;
-            width: auto; max-width: 95%;
-            bottom: -100px; opacity: 0;
-            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-        }
-        body.loaded .taskbar { bottom: 20px; opacity: 1; transition-delay: 0.2s; }
-
-        .task-item {
-            width: 45px; height: 45px; border-radius: 12px; 
-            display: flex; align-items: center; justify-content: center;
-            color: #94a3b8; font-size: 1.2rem; cursor: pointer;
-            transition: all 0.2s ease; position: relative;
-        }
-
-        .task-item.active {
-            background: var(--gradient-main); color: white;
-            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); transform: translateY(-5px);
-        }
-
-        @media (min-width: 1024px) {
-            .task-item:hover { background: rgba(255,255,255,0.1); color: white; transform: translateY(-5px); }
-            .social-btn:hover { transform: translateY(-3px); background: var(--gradient-main); color: white; }
-            .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
-            .task-item::after {
-                content: attr(data-tooltip); position: absolute; bottom: 65px; left: 50%; transform: translateX(-50%) translateY(10px);
-                background: rgba(0,0,0,0.8); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;
-                opacity: 0; visibility: hidden; transition: 0.2s; pointer-events: none; border: 1px solid rgba(255,255,255,0.1);
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+        try {
+            var storedScheme = localStorage.getItem("color-scheme");
+            if (storedScheme === "light" || storedScheme === "dark") {
+                document.querySelector('meta[name="color-scheme"]').content = storedScheme;
             }
-            .task-item:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-        }
+        } catch (e) {}
+    </script>
 
-        /* --- CHATBOX --- */
-        .chat-box {
-            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
-            width: 350px; height: 480px;
-            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 20px; display: none; flex-direction: column; overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8); z-index: 10000;
-            animation: slideUp 0.3s ease-out;
-        }
-        @keyframes slideUp { from {opacity: 0; transform: translate(-50%, 20px);} to {opacity: 1; transform: translate(-50%, 0);} }
+    <title>Nguyen Nhat Long - PROFILE</title>
+    <meta name="description" content="Personal portfolio of Nguyen Nhat Long - Fullstack Developer & Software Engineering student at Duy Tan University." />
+    <meta name="keywords" content="Nguyen Nhat Long, Nguyễn Nhật Long, longrcb05, Portfolio, Fullstack Developer, Software Engineer, Duy Tan University, TypeScript, Python, Java" />
+    <meta property="og:title" content="Nguyen Nhat Long - PROFILE" />
+    <meta property="og:description" content="Explore Nguyen Nhat Long's profile, skills, featured projects, certificates, and contact links." />
+    <meta property="og:image" content="avatar.jpg" />
+    <meta property="og:type" content="website" />
 
-        .chat-header {
-            padding: 15px; background: var(--gradient-main); color: white; font-weight: 700;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .chat-messages {
-            flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-        }
-        .message {
-            max-width: 85%; padding: 10px 14px; border-radius: 16px;
-            font-size: 0.9rem; line-height: 1.4; word-wrap: break-word;
-        }
-        .bot-msg { background: #334155; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
-        .user-msg { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
-        .chat-input-area { padding: 12px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 10px; background: #1e293b; }
-        .chat-input {
-            flex: 1; background: #0f172a; border: 1px solid rgba(255,255,255,0.1);
-            color: white; padding: 10px 15px; border-radius: 25px; outline: none; transition: 0.3s;
-        }
-        .chat-input:focus { border-color: var(--primary); }
-        .chat-send {
-            background: var(--gradient-main); border: none; color: white; width: 40px; height: 40px; border-radius: 50%;
-            font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
-        }
-
-        footer { border-top: 1px solid rgba(255,255,255,0.05); margin-top: 40px; padding: 30px 0; text-align: center; color: var(--text-sec); }
-
-        @media (max-width: 600px) {
-            h1 { font-size: 2rem; }
-            .subtitle { font-size: 1rem; }
-            .grid-info { grid-template-columns: 1fr; } 
-            .taskbar { 
-                padding: 8px 10px; gap: 5px; width: 96%;
-                justify-content: space-between; 
-            }
-            .task-item { width: 40px; height: 40px; font-size: 1.1rem; }
-            .chat-box { width: 95%; height: 60vh; bottom: 80px; border-radius: 16px; }
-            .contact-text-row { flex-direction: column; gap: 10px; }
-        }
-    </style>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-    <canvas id="canvas-bg"></canvas>
-    
-    <div id="preloader"><div class="loader"></div></div>
-
-    <div class="taskbar">
-        <a href="#home" class="task-item active" id="nav-home" data-tooltip="Trang chủ"><i class="fas fa-home"></i></a>
-        <a href="#about" class="task-item" id="nav-about" data-tooltip="Giới thiệu"><i class="fas fa-user"></i></a>
-        <a href="#education" class="task-item" id="nav-education" data-tooltip="Học vấn"><i class="fas fa-graduation-cap"></i></a>
-        <a href="#skills" class="task-item" id="nav-skills" data-tooltip="Kỹ năng"><i class="fas fa-book"></i></a>
-        <a href="#projects" class="task-item" id="nav-projects" data-tooltip="Dự án"><i class="fas fa-star"></i></a>
-        <a href="#certs" class="task-item" id="nav-certs" data-tooltip="Chứng chỉ"><i class="fas fa-file-alt"></i></a>
-        <div class="task-item" id="nav-chat" onclick="toggleChat(event)" data-tooltip="Chat AI"><i class="fas fa-comment-dots"></i></div>
+    <!-- Preloader -->
+    <div class="preloader" id="loader" aria-hidden="true">
+        <div class="preloader__wrap">
+            <div class="loader">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+        <div class="preloader__progress">
+            <span id="preloaderBar"></span>
+        </div>
     </div>
 
-    <div class="container">
-        <div class="lang-switch"><button onclick="toggleLanguage()" class="lang-btn" id="langBtn">EN</button></div>
+    <!-- Fixed Glass Header -->
+    <header class="site-header" id="siteHeader">
+        <div class="container">
+            <div class="header">
+                <a href="#home" class="h__logo">
+                    <i class="fa-solid fa-code"></i>
+                    <span class="typing-text" id="headerTyping">Fullstack Developer</span>
+                    <span class="typing-cursor" aria-hidden="true"></span>
+                </a>
 
-        <header id="home" class="reveal">
-            <div class="avatar-container"><img src="avatar.jpg" alt="Avatar" class="avatar"><div class="status" title="Online"></div></div>
-            <h1><span data-i18n="greeting">Xin chào, tôi là</span><br><span class="highlight">Nguyễn Nhật Long</span></h1>
-            <p class="subtitle"><span data-i18n="role">Tôi là một Software Engineer và đang theo học tại Đại học Duy Tân</span><span class="typewriter"></span></p>
-            
-            <div class="social-links">
-                <a href="https://www.facebook.com/longrcb05" target="_blank" class="social-btn"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://www.instagram.com/longrcb05" target="_blank" class="social-btn"><i class="fab fa-instagram"></i></a>
-                <a href="https://github.com/longrcb05" target="_blank" class="social-btn"><i class="fab fa-github"></i></a>
-                <a href="mailto:longrcb01@gmail.com" class="social-btn"><i class="fas fa-envelope"></i></a>
-                <a href="tel:0886557205" class="social-btn"><i class="fas fa-phone"></i></a>
+                <div class="header-controls">
+                    <button type="button" class="language-flag" id="languageBtn" aria-label="Switch language" title="Switch language (EN / VN)">
+                        <svg class="flag-svg flag-en" viewBox="0 0 60 30" aria-hidden="true">
+                            <clipPath id="uk-clip"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+                            <g clip-path="url(#uk-clip)">
+                                <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+                                <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                                <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/>
+                                <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+                                <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                            </g>
+                        </svg>
+                        <svg class="flag-svg flag-vn" viewBox="0 0 30 20" aria-hidden="true">
+                            <rect width="30" height="20" fill="#da251d"/>
+                            <polygon points="15,4 16.76,9.41 22.46,9.41 17.85,12.76 19.61,18.18 15,14.83 10.39,18.18 12.15,12.76 7.54,9.41 13.24,9.41" fill="#ffff00"/>
+                        </svg>
+                        <span id="langLabel">EN</span>
+                    </button>
+
+                    <button type="button" class="dark-light" id="themeToggleBtn" aria-label="Toggle dark/light mode">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <mask id="moon-mask">
+                                <rect x="0" y="0" width="20" height="20" fill="white"></rect>
+                                <circle cx="11" cy="3" r="8" fill="black"></circle>
+                            </mask>
+                            <circle class="sunMoon" cx="10" cy="10" r="8" mask="url(#moon-mask)"></circle>
+                            <g class="sunRays">
+                                <circle class="sunRay" cx="18" cy="10" r="1.5"></circle>
+                                <circle class="sunRay" cx="14" cy="16.928" r="1.5"></circle>
+                                <circle class="sunRay" cx="6" cy="16.928" r="1.5"></circle>
+                                <circle class="sunRay" cx="2" cy="10" r="1.5"></circle>
+                                <circle class="sunRay" cx="6" cy="3.172" r="1.5"></circle>
+                                <circle class="sunRay" cx="14" cy="3.172" r="1.5"></circle>
+                            </g>
+                        </svg>
+                    </button>
+                </div>
             </div>
+        </div>
+    </header>
 
-            <a href="mailto:longrcb01@gmail.com" class="cta-btn" data-i18n="contactBtn">Liên Hệ Ngay</a>
-        </header>
+    <!-- Dot-Matrix Background & Ambient Shapes -->
+    <div class="background__effect" aria-hidden="true">
+        <div class="grid_background"></div>
+        <div class="global_shapes">
+            <div class="shape-blob shape-blob--1"></div>
+            <div class="shape-blob shape-blob--2"></div>
+        </div>
+    </div>
 
-        <section id="about" class="reveal">
-            <h2 class="section-title" data-i18n="aboutTitle">Giới Thiệu</h2>
-            <div class="card">
-                <p data-i18n="aboutText">Tôi có niềm đam mê liên quan đến các công nghệ và lập trình. Tôi luôn chủ động tìm hiểu, học hỏi và khám phá sâu hơn về cấu trúc cũng như cách vận hành của các hệ thống công nghệ.</p>
+    <main>
+        <!-- ==================== HERO / PROFILE ==================== -->
+        <section class="profile" id="home">
+            <div class="container">
+                <div class="bg_img reveal">
+                    <div class="background_banner">
+                        <canvas id="banner-canvas"></canvas>
+                        <span class="banner__badge-code">
+                            <span class="banner__badge-dot"></span>
+                            longrcb05.dev
+                        </span>
+                        <span class="banner__badge-loc">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span data-i18n="locationBadge">Da Nang, Vietnam</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="profile__area grid">
+                    <div class="profile__data reveal">
+                        <div class="profile__border">
+                            <div class="profile__perfil">
+                                <img src="avatar.jpg" alt="Nguyễn Nhật Long" />
+                            </div>
+                            <div class="status_wrapper">
+                                <span class="status_indicator" title="Available for work"></span>
+                                <span class="status_tooltip" data-i18n="statusText">Available for work</span>
+                            </div>
+                        </div>
+
+                        <h1 class="profile__name">
+                            Nguyễn Nhật Long
+                            <svg class="profile__verified" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#3b82f6" width="21" height="21" aria-label="Verified">
+                                <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                            </svg>
+                        </h1>
+
+                        <p class="profile_profession" data-i18n="role">
+                            I am a Fullstack Developer currently studying at Duy Tan University.
+                        </p>
+
+                        <ul class="profile__social">
+                            <li>
+                                <a href="https://www.facebook.com/longrcb05" class="profile__social_link" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                    <i class="fa-brands fa-facebook"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.instagram.com/longrcb05" class="profile__social_link" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                                    <i class="fa-brands fa-instagram"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://github.com/longrcb05" class="profile__social_link" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                                    <i class="fa-brands fa-github"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="mailto:longrcb01@gmail.com" class="profile__social_link" aria-label="Email">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="tel:0886557205" class="profile__social_link" aria-label="Phone">
+                                    <i class="fa-solid fa-phone"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 3-Column Count-Up Metrics -->
+                    <div class="profile__info grid reveal">
+                        <div class="profile__info-group">
+                            <h3 class="profile__info_number">
+                                <i class="fa-solid fa-award"></i>
+                                <span class="counter" data-target="4">4</span>+
+                            </h3>
+                            <p class="profile__info-description" data-i18n="statProjects">
+                                Featured<br />Projects
+                            </p>
+                        </div>
+                        <div class="profile__info-group">
+                            <h3 class="profile__info_number">
+                                <i class="fa-solid fa-certificate"></i>
+                                <span class="counter" data-target="2">2</span>+
+                            </h3>
+                            <p class="profile__info-description" data-i18n="statCerts">
+                                Certificates<br />Earned
+                            </p>
+                        </div>
+                        <div class="profile__info-group">
+                            <h3 class="profile__info_number">
+                                <i class="fa-solid fa-laptop-code"></i>
+                                <span class="counter" data-target="3">3</span>+
+                            </h3>
+                            <p class="profile__info-description" data-i18n="statYears">
+                                Years of<br />Coding
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="profile__buttons reveal">
+                        <a href="#project" class="button">
+                            <span data-i18n="btnViewProjects">View Projects</span>
+                            <i class="fa-solid fa-folder-open"></i>
+                        </a>
+                        <div class="profile__buttons-small">
+                            <a href="mailto:longrcb01@gmail.com" class="button__small button__gray" aria-label="Email" title="Email">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section id="education" class="reveal">
-            <h2 class="section-title" data-i18n="eduTitle">Quá trình học tập</h2>
-            <div class="card">
-                <div class="timeline">
-                    <div class="timeline-item">
-                        <span class="timeline-year" data-i18n="edu1Time">2023 - Nay</span>
-                        <h3 class="timeline-school" data-i18n="edu1School">Đại học Duy Tân</h3>
-                        <p class="timeline-desc" data-i18n="edu1Desc">Chuyên ngành: Kỹ thuật Phần mềm. Tìm hiểu và phát triển tất cả về phần mềm</p>
+        <!-- ==================== PROJECTS ==================== -->
+        <section class="section-block" id="project">
+            <div class="container">
+                <h2 class="section__title" data-i18n="projectsTitle">My Projects</h2>
+
+                <div class="projects__content grid">
+                    <p class="note reveal">
+                        <strong data-i18n="noteLabel">Note:</strong>
+                        <span data-i18n="noteText">Hover or tap a project card, then click the link icon to open the live deployed website!</span>
+                    </p>
+
+                    <!-- Project 1: DriveLinker -->
+                    <article class="projects__card reveal" tabindex="0">
+                        <span class="project-live-badge">LIVE</span>
+                        <div class="projects__thumb">
+                            <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="p1bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0f172a" />
+                                        <stop offset="55%" stop-color="#312e81" />
+                                        <stop offset="100%" stop-color="#0891b2" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="640" height="400" fill="url(#p1bg)" />
+                                <circle cx="545" cy="70" r="125" fill="#22d3ee" fill-opacity="0.16" />
+                                <rect x="44" y="40" width="552" height="320" rx="18" fill="#09111f" fill-opacity="0.88" stroke="#818cf8" stroke-opacity="0.34" />
+                                <circle cx="72" cy="66" r="6" fill="#ef4444" />
+                                <circle cx="92" cy="66" r="6" fill="#f59e0b" />
+                                <circle cx="112" cy="66" r="6" fill="#22c55e" />
+                                <text x="140" y="71" fill="#a5b4fc" font-family="monospace" font-size="13" font-weight="700">DriveLinker • Fleet Intelligence SaaS</text>
+                                <rect x="68" y="92" width="160" height="82" rx="12" fill="#131c33" />
+                                <text x="86" y="124" fill="#818cf8" font-family="sans-serif" font-size="24" font-weight="700">LIVE GPS</text>
+                                <text x="86" y="152" fill="#94a3b8" font-family="sans-serif" font-size="12" data-i18n="svgDlTrack">GNSS Tracking &lt;= 100m</text>
+                                <rect x="242" y="92" width="160" height="82" rx="12" fill="#131c33" />
+                                <text x="260" y="124" fill="#22d3ee" font-family="sans-serif" font-size="24" font-weight="700">4-TIER AI</text>
+                                <text x="260" y="152" fill="#94a3b8" font-family="sans-serif" font-size="12" data-i18n="svgDlSafety">Driver Safety Monitor</text>
+                                <rect x="416" y="92" width="156" height="82" rx="12" fill="#131c33" />
+                                <text x="434" y="124" fill="#c084fc" font-family="sans-serif" font-size="24" font-weight="700">PWA SYNC</text>
+                                <text x="434" y="152" fill="#94a3b8" font-family="sans-serif" font-size="12" data-i18n="svgDlSync">Offline-First Auto-Sync</text>
+                                <rect x="68" y="192" width="504" height="146" rx="14" fill="#0d1629" stroke="#22d3ee" stroke-opacity="0.24" />
+                                <path d="M98 296 Q 190 220, 290 262 T 535 224" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-dasharray="7 5" />
+                                <circle cx="98" cy="296" r="8" fill="#4ade80" />
+                                <circle cx="290" cy="262" r="9" fill="#818cf8" />
+                                <circle cx="535" cy="224" r="8" fill="#f59e0b" />
+                                <rect x="94" y="210" width="176" height="28" rx="14" fill="#4f46e5" fill-opacity="0.28" />
+                                <text x="110" y="229" fill="#c7d2fe" font-family="monospace" font-size="11">DRIVE SAFE · ARRIVE ALIVE</text>
+                            </svg>
+                        </div>
+                        <div class="projects__modal">
+                            <div class="projects__tags">
+                                <span class="projects__tag projects__tag--blue">TypeScript</span>
+                                <span class="projects__tag projects__tag--green">SaaS</span>
+                            </div>
+                            <div>
+                                <span class="projects__subtitle" data-i18n="proj1Desc">Multi-tenant fleet management SaaS with real-time AI safety &amp; GNSS tracking</span>
+                                <h3 class="projects__title" data-i18n="proj1Name">DriveLinker</h3>
+                                <a href="https://drive-linker-update.vercel.app" class="projects__button button" target="_blank" rel="noopener noreferrer" aria-label="Open DriveLinker Live App">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 2: DriverLinkerAI -->
+                    <article class="projects__card reveal" tabindex="0">
+                        <span class="project-live-badge">LIVE</span>
+                        <div class="projects__thumb">
+                            <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="p2bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#17113a" />
+                                        <stop offset="50%" stop-color="#312e81" />
+                                        <stop offset="100%" stop-color="#0891b2" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="640" height="400" fill="url(#p2bg)" />
+                                <circle cx="520" cy="320" r="130" fill="#6366f1" fill-opacity="0.25" />
+                                <rect x="44" y="40" width="552" height="320" rx="18" fill="#090d1b" fill-opacity="0.88" stroke="#818cf8" stroke-opacity="0.38" />
+                                <rect x="68" y="66" width="232" height="268" rx="14" fill="#111827" stroke="#22d3ee" stroke-opacity="0.45" />
+                                <ellipse cx="184" cy="186" rx="58" ry="74" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4" />
+                                <circle cx="162" cy="170" r="6" fill="#22d3ee" />
+                                <circle cx="206" cy="170" r="6" fill="#22d3ee" />
+                                <path d="M164 218 Q184 228 204 218" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                                <text x="90" y="94" fill="#22d3ee" font-family="monospace" font-size="12">● YOLOv8 + MediaPipe</text>
+                                <text x="96" y="314" fill="#a5b4fc" font-family="monospace" font-size="11">EAR: 0.29 | MAR: 0.18</text>
+                                <rect x="320" y="66" width="252" height="76" rx="12" fill="#17203a" />
+                                <text x="338" y="96" fill="#c084fc" font-family="monospace" font-size="13" font-weight="700">DriverLinkerAI Engine</text>
+                                <text x="338" y="122" fill="#94a3b8" font-family="sans-serif" font-size="12" data-i18n="svgAiSub">Real-time Drowsiness Detection</text>
+                                <rect x="320" y="158" width="252" height="78" rx="12" fill="#17203a" />
+                                <text x="338" y="186" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="600" data-i18n="svgAiScore">Drowsiness Score: 18 / 100</text>
+                                <rect x="338" y="204" width="214" height="12" rx="6" fill="#0f172a" />
+                                <rect x="338" y="204" width="66" height="12" rx="6" fill="#22d3ee" />
+                                <rect x="320" y="252" width="252" height="82" rx="12" fill="#17203a" />
+                                <text x="338" y="280" fill="#818cf8" font-family="monospace" font-size="12">FastAPI • Hugging Face</text>
+                                <text x="338" y="306" fill="#4ade80" font-family="monospace" font-size="12">&gt; Status: ALERT READY</text>
+                            </svg>
+                        </div>
+                        <div class="projects__modal">
+                            <div class="projects__tags">
+                                <span class="projects__tag projects__tag--purple">Python</span>
+                                <span class="projects__tag projects__tag--yellow">AI</span>
+                            </div>
+                            <div>
+                                <span class="projects__subtitle" data-i18n="proj2Desc">AI engine for driver drowsiness detection using YOLOv8 &amp; MediaPipe</span>
+                                <h3 class="projects__title" data-i18n="proj2Name">DriverLinkerAI</h3>
+                                <a href="https://huggingface.co/spaces/longrcb05/drivelinker-ai" class="projects__button button" target="_blank" rel="noopener noreferrer" aria-label="Open DriverLinkerAI on Hugging Face">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 3: Website Nhà Xe Hải Hà (xehaiha_web) -->
+                    <article class="projects__card reveal" tabindex="0">
+                        <span class="project-live-badge">LIVE</span>
+                        <div class="projects__thumb">
+                            <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="p3bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#064e3b" />
+                                        <stop offset="50%" stop-color="#0e7490" />
+                                        <stop offset="100%" stop-color="#4338ca" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="640" height="400" fill="url(#p3bg)" />
+                                <rect x="44" y="42" width="552" height="316" rx="18" fill="#081421" fill-opacity="0.86" stroke="#22d3ee" stroke-opacity="0.35" />
+                                <rect x="44" y="42" width="552" height="46" rx="18" fill="#0f293a" />
+                                <text x="72" y="70" fill="#67e8f9" font-family="sans-serif" font-size="16" font-weight="700" data-i18n="svgBusBrand">HAI HA BUS</text>
+                                <rect x="442" y="54" width="130" height="24" rx="12" fill="#4f46e5" />
+                                <text x="507" y="70" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="12" font-weight="700" data-i18n="svgBookNow">BOOK NOW</text>
+                                <rect x="72" y="114" width="496" height="106" rx="14" fill="#102a3c" stroke="#22d3ee" stroke-opacity="0.28" />
+                                <text x="96" y="148" fill="#f8fafc" font-family="sans-serif" font-size="22" font-weight="700" data-i18n="svgBusTitle">Online Bus Ticket Booking</text>
+                                <text x="96" y="176" fill="#94a3b8" font-family="sans-serif" font-size="13" data-i18n="svgBusSub">Route lookup • Easy seat selection • Safe &amp; convenient</text>
+                                <rect x="96" y="192" width="120" height="10" rx="5" fill="#22d3ee" />
+                                <rect x="72" y="242" width="154" height="90" rx="12" fill="#133447" />
+                                <text x="92" y="274" fill="#818cf8" font-family="sans-serif" font-size="14" font-weight="700" data-i18n="svgBusC1T">Fixed Routes</text>
+                                <text x="92" y="298" fill="#cbd5e1" font-family="sans-serif" font-size="12" data-i18n="svgBusC1S">Daily departures</text>
+                                <rect x="243" y="242" width="154" height="90" rx="12" fill="#133447" />
+                                <text x="263" y="274" fill="#22d3ee" font-family="sans-serif" font-size="14" font-weight="700" data-i18n="svgBusC2T">VIP Sleeper</text>
+                                <text x="263" y="298" fill="#cbd5e1" font-family="sans-serif" font-size="12" data-i18n="svgBusC2S">Modern comfort</text>
+                                <rect x="414" y="242" width="154" height="90" rx="12" fill="#133447" />
+                                <text x="434" y="274" fill="#fbbf24" font-family="sans-serif" font-size="14" font-weight="700" data-i18n="svgBusC3T">24/7 Support</text>
+                                <text x="434" y="298" fill="#cbd5e1" font-family="sans-serif" font-size="12" data-i18n="svgBusC3S">Flexible booking</text>
+                            </svg>
+                        </div>
+                        <div class="projects__modal">
+                            <div class="projects__tags">
+                                <span class="projects__tag projects__tag--blue">TypeScript</span>
+                                <span class="projects__tag projects__tag--green">Web</span>
+                            </div>
+                            <div>
+                                <span class="projects__subtitle" data-i18n="proj3Desc">Passenger transportation showcase and online ticket booking website</span>
+                                <h3 class="projects__title" data-i18n="proj3Name">Hai Ha Bus Website</h3>
+                                <a href="https://xehaihaqb.vercel.app" class="projects__button button" target="_blank" rel="noopener noreferrer" aria-label="Open Hai Ha Bus Website Live">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 4: Module_IOS -->
+                    <article class="projects__card reveal" tabindex="0">
+                        <span class="project-live-badge">LIVE</span>
+                        <div class="projects__thumb">
+                            <svg viewBox="0 0 640 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="p4bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#1e1b4b" />
+                                        <stop offset="50%" stop-color="#4338ca" />
+                                        <stop offset="100%" stop-color="#0891b2" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="640" height="400" fill="url(#p4bg)" />
+                                <circle cx="110" cy="340" r="140" fill="#818cf8" fill-opacity="0.22" />
+                                <rect x="215" y="34" width="210" height="332" rx="34" fill="#090d16" stroke="#818cf8" stroke-width="3" stroke-opacity="0.7" />
+                                <rect x="285" y="48" width="70" height="14" rx="7" fill="#1e293b" />
+                                <rect x="237" y="84" width="166" height="62" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.4" />
+                                <text x="253" y="112" fill="#e0e7ff" font-family="monospace" font-size="13" font-weight="700">MODULE iOS</text>
+                                <text x="253" y="132" fill="#22d3ee" font-family="monospace" font-size="11">● Live Deployed</text>
+                                <rect x="237" y="162" width="166" height="42" rx="10" fill="#172554" />
+                                <text x="253" y="187" fill="#a5b4fc" font-family="monospace" font-size="12">MitM / Script</text>
+                                <circle cx="381" cy="183" r="8" fill="#22d3ee" />
+                                <rect x="237" y="216" width="166" height="42" rx="10" fill="#172554" />
+                                <text x="253" y="241" fill="#a5b4fc" font-family="monospace" font-size="12">Rewrite Rules</text>
+                                <circle cx="381" cy="237" r="8" fill="#818cf8" />
+                                <rect x="237" y="270" width="166" height="66" rx="12" fill="#0f172a" />
+                                <text x="250" y="294" fill="#c7d2fe" font-family="monospace" font-size="11">moduleios.vercel.app</text>
+                                <text x="250" y="314" fill="#4ade80" font-family="monospace" font-size="11">&gt; 200 OK Ready</text>
+                            </svg>
+                        </div>
+                        <div class="projects__modal">
+                            <div class="projects__tags">
+                                <span class="projects__tag projects__tag--purple">iOS</span>
+                                <span class="projects__tag projects__tag--yellow">JavaScript</span>
+                            </div>
+                            <div>
+                                <span class="projects__subtitle" data-i18n="proj4Desc">Utility platform providing iOS app customization modules &amp; scripts</span>
+                                <h3 class="projects__title" data-i18n="proj4Name">Module iOS</h3>
+                                <a href="https://moduleios.vercel.app" class="projects__button button" target="_blank" rel="noopener noreferrer" aria-label="Open Module iOS Live App">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ABOUT ME ==================== -->
+        <section class="section-block" id="about">
+            <div class="container">
+                <h2 class="section__title" data-i18n="aboutTitle">About Me</h2>
+
+                <div class="about__box_area grid">
+                    <div class="about__box reveal">
+                        <span class="about__icon"><i class="fa-solid fa-user-astronaut"></i></span>
+                        <h3 data-i18n="aboutCard1Title">A Few Words About Me</h3>
+                        <p data-i18n="aboutCard1P1">
+                            Hi, I'm Nguyen Nhat Long! I am currently a Software Engineering student at Duy Tan University (DTU).
+                        </p>
+                        <p data-i18n="aboutCard1P2">
+                            I have a strong passion for technology and programming. I proactively learn and explore deeper into the structure and inner workings of modern technological systems.
+                        </p>
                     </div>
-                    <div class="timeline-item">
-                        <span class="timeline-year" data-i18n="edu2Time">2020 - 2023</span>
-                        <h3 class="timeline-school" data-i18n="edu2School">Trường THPT Phan Đình Phùng</h3>
-                        <p class="timeline-desc" data-i18n="edu2Desc">Hoàn thành chương trình phổ thông.</p>
+
+                    <div class="about__box reveal">
+                        <span class="about__icon"><i class="fa-solid fa-microchip"></i></span>
+                        <h3 data-i18n="aboutCard2Title">My Tech Journey</h3>
+                        <p data-i18n="aboutCard2P1">
+                            Driven by curiosity about computers and software, I steadily built my foundation in Java, C++, and modern HTML/CSS web development.
+                        </p>
+                        <p data-i18n="aboutCard2P2">
+                            Beyond coursework, I enjoy building practical projects, researching iOS tweak modules, and exploring the possibilities of Artificial Intelligence and LLMs.
+                        </p>
                     </div>
-                    <div class="timeline-item">
-                        <span class="timeline-year" data-i18n="edu3Time">2016 - 2020</span>
-                        <h3 class="timeline-school" data-i18n="edu3School">Trường THCS Số 1 Nam Lý</h3>
-                        <p class="timeline-desc" data-i18n="edu3Desc">Hoàn thành chương trình THCS.</p>
+
+                    <div class="about__box reveal">
+                        <span class="about__icon"><i class="fa-solid fa-bolt"></i></span>
+                        <h3 data-i18n="aboutCard3Title">Hobbies &amp; Interests</h3>
+                        <p data-i18n="aboutCard3Intro">Things that keep me inspired every day:</p>
+                        <ul>
+                            <li data-i18n="hobby1">Coding, optimizing software logic, and creating practical applications.</li>
+                            <li data-i18n="hobby2">Exploring system internals, customizing, and tinkering with iOS apps.</li>
+                            <li data-i18n="hobby3">Keeping up with AI breakthroughs, LLMs, and modern developer tools.</li>
+                            <li data-i18n="hobby4">Connecting with fellow developers to exchange knowledge and experiences.</li>
+                        </ul>
                     </div>
-                    <div class="timeline-item">
-                        <span class="timeline-year" data-i18n="edu4Time">2011 - 2016</span>
-                        <h3 class="timeline-school" data-i18n="edu4School">Trường TH Số 2 Nam Lý</h3>
-                        <p class="timeline-desc" data-i18n="edu4Desc">Học tập và rèn luyện nền tảng.</p>
+
+                    <div class="about__box reveal">
+                        <span class="about__icon"><i class="fa-solid fa-compass"></i></span>
+                        <h3 data-i18n="aboutCard4Title">Strengths &amp; Vision</h3>
+                        <p data-i18n="aboutCard4Intro">I value proactive learning and continuous self-improvement:</p>
+                        <ul>
+                            <li data-i18n="strength1">Self-driven learner who loves understanding how things work under the hood.</li>
+                            <li data-i18n="strength2">Persistent problem-solver who adapts quickly to emerging technologies.</li>
+                            <li data-i18n="strength3">Aiming to become a well-rounded Software Engineer crafting impactful software.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
         </section>
 
-        <div class="grid-info">
-            <section id="skills" class="reveal">
-                <h2 class="section-title" data-i18n="skillsTitle">Kỹ Năng</h2>
-                <div class="card">
-                    <div class="skill-box">
-                        <div class="skill-info"><span><i class="fab fa-java"></i> Java</span><span>80%</span></div>
-                        <div class="progress-bg"><div class="progress-bar" data-width="80%"></div></div>
-                    </div>
-                    <div class="skill-box">
-                        <div class="skill-info"><span><i class="fas fa-code"></i> C++</span><span>70%</span></div>
-                        <div class="progress-bg"><div class="progress-bar" data-width="70%"></div></div>
-                    </div>
-                    <div class="skill-box">
-                        <div class="skill-info"><span><i class="fab fa-html5"></i> HTML/CSS</span><span>65%</span></div>
-                        <div class="progress-bg"><div class="progress-bar" data-width="65%"></div></div>
-                    </div>
-                </div>
-            </section>
+        <!-- ==================== RESUME ==================== -->
+        <section class="section-block" id="resume">
+            <div class="container">
+                <h2 class="section__title" data-i18n="resumeTitle">My Resume</h2>
 
-            <section id="projects" class="reveal">
-                <h2 class="section-title" data-i18n="projectsTitle">Dự Án Nổi Bật</h2>
-                <div class="card">
-                    <div class="project-item">
-                        <div class="project-header">
-                            <h3 data-i18n="proj1Name">🎓 Quản Lý Sinh Viên</h3>
-                            <a href="https://github.com/longrcb05/Quan_Ly_Sinh_Vien.git" target="_blank" class="project-link" data-i18n="btnSource"><i class="fab fa-github"></i> Source</a>
-                        </div>
-                        <p class="project-desc" data-i18n="proj1Desc">Hệ thống quản lý thông tin và điểm số sinh viên.</p>
-                    </div>
-                    <div class="project-item">
-                        <div class="project-header">
-                            <h3 data-i18n="proj2Name">📱 Module Crack iOS</h3>
-                            <a href="https://github.com/longrcb05/Module_IOS.git" target="_blank" class="project-link" data-i18n="btnSource"><i class="fab fa-github"></i> Source</a>
-                        </div>
-                        <p class="project-desc" data-i18n="proj2Desc">Module hỗ trợ tùy biến và can thiệp ứng dụng iOS.</p>
-                    </div>
-                     <div class="project-item">
-                        <div class="project-header">
-                            <h3 data-i18n="proj3Name">🚌 Website Nhà Xe Hải Hà</h3>
-                            <a href="https://github.com/longrcb05/web-nha-xe-hai-ha.git" target="_blank" class="project-link" data-i18n="btnSource"><i class="fab fa-github"></i> Source</a>
-                        </div>
-                        <p class="project-desc" data-i18n="proj3Desc">Trang web giới thiệu dịch vụ vận tải hành khách và đặt vé trực tuyến.</p>
-                    </div>
-                </div>
-            </section>
+                <div class="resume__content grid">
+                    <!-- Left: Education -->
+                    <div class="resume__area reveal">
+                        <h3 class="resume_title" data-i18n="eduTitle">Education</h3>
 
-            <section id="certs" class="reveal">
-                <h2 class="section-title" data-i18n="certsTitle">Chứng Chỉ</h2>
-                <div class="card">
-                    <div class="cert-item">
-                        <div class="cert-header">
-                            <h3 data-i18n="cert1Name">📜 Gemini Certified Student</h3>
-                            <span class="cert-year" data-i18n="cert1Date">2025</span>
+                        <div class="resume__box">
+                            <div class="resume__step resume__step--active">
+                                <div class="resume__step__icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="edu1Time">2023 - Present</span>
+                                        </span>
+                                        <span class="resume__step__status" data-i18n="edu1Status">In Progress</span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="edu1School">Duy Tan University (DTU)</h4>
+                                    <div class="resume__step__sub" data-i18n="edu1Sub">Software Engineering (CMU Program)</div>
+                                    <p class="resume__step__description" data-i18n="edu1Desc">
+                                        Focusing on full-stack web architecture, real-world software engineering, and AI/LLM applications.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag">Full-Stack</span>
+                                        <span class="resume__step__tag">AI &amp; LLMs</span>
+                                        <span class="resume__step__tag">Capstone Lead</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-school"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="edu2Time">2020 - 2023</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="edu2School">Phan Dinh Phung High School</h4>
+                                    <div class="resume__step__sub" data-i18n="edu2Sub">High School Diploma</div>
+                                    <p class="resume__step__description" data-i18n="edu2Desc">
+                                        Sharpened logical thinking, mathematics, and sparked a strong passion for programming &amp; IT.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag" data-i18n="edu2Tag1">Logic &amp; Math</span>
+                                        <span class="resume__step__tag" data-i18n="edu2Tag2">IT Passion</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-book-open"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="edu3Time">2016 - 2020</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="edu3School">Nam Ly Secondary School No.1</h4>
+                                    <div class="resume__step__sub" data-i18n="edu3Sub">Secondary Education</div>
+                                    <p class="resume__step__description" data-i18n="edu3Desc">
+                                        Built natural science fundamentals, self-study discipline, and early curiosity for computers.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag" data-i18n="edu3Tag1">Self-Learning</span>
+                                        <span class="resume__step__tag" data-i18n="edu3Tag2">Tech Basics</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-seedling"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="edu4Time">2011 - 2016</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="edu4School">Nam Ly Primary School No.2</h4>
+                                    <div class="resume__step__sub" data-i18n="edu4Sub">Primary Education</div>
+                                    <p class="resume__step__description" data-i18n="edu4Desc">
+                                        Established core learning habits, curiosity, and foundational academic skills.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag" data-i18n="edu4Tag1">Foundation</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div style="font-size:0.9rem; color:#94a3b8;" data-i18n="cert1Issuer">Google for Education</div>
-                        <img src="picture1.jpg" alt="Gemini Certificate" class="cert-img">
                     </div>
-                    
-                    <hr style="border:0; border-top:1px dashed rgba(255,255,255,0.1); margin:25px 0;">
-                    
-                    <div class="cert-item">
-                        <div class="cert-header">
-                            <h3 data-i18n="cert2Name">📜 Hiểu về Trí tuệ Nhân tạo và Mô hình LLM dành cho Kỹ sư Mạng (AI4NE)</h3>
-                            <span class="cert-year" data-i18n="cert2Date">2026</span>
+
+                    <!-- Right: Project Journey -->
+                    <div class="resume__area reveal">
+                        <h3 class="resume_title" data-i18n="expTitle">Project Journey</h3>
+
+                        <div class="resume__box">
+                            <div class="resume__step resume__step--active">
+                                <div class="resume__step__icon"><i class="fa-solid fa-rocket"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="exp1Time">Nov 2026 - Present</span>
+                                        </span>
+                                        <span class="resume__step__status" data-i18n="exp1Status">Active</span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="exp1Title">Full-Stack SaaS &amp; AI Engineering</h4>
+                                    <div class="resume__step__sub" data-i18n="exp1Sub">Team Leader · Capstone 1 &amp; Edge AI</div>
+                                    <p class="resume__step__description" data-i18n="exp1Desc">
+                                        Led <b>DriveLinker</b> Fleet SaaS (TypeScript, Next.js, GNSS) with <b>DriverLinkerAI</b> (Python, YOLOv8/MediaPipe), plus <b>QuanLyChiTieu</b> &amp; <b>quiz-tthcm</b>.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag">DriveLinker</span>
+                                        <span class="resume__step__tag">DriverLinkerAI</span>
+                                        <span class="resume__step__tag">TypeScript</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="exp2Time">Jan 2026 - Sep 2026</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="exp2Title">Web, Mobile &amp; Multi-Stack Apps</h4>
+                                    <div class="resume__step__sub" data-i18n="exp2Sub">Web Deployment · Flutter · C# · Docker</div>
+                                    <p class="resume__step__description" data-i18n="exp2Desc">
+                                        Deployed <b>Hai Ha Bus</b> (<code>xehaiha_web</code>) on Vercel, built <b>GenZ Wallet</b> (Dart/Flutter), <b>QuanLyBanVe</b> (C#), <b>docker-todo-app</b> &amp; portfolio.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag">xehaiha_web</span>
+                                        <span class="resume__step__tag">genz_wallet</span>
+                                        <span class="resume__step__tag">Docker</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-code"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="exp3Time">Jan 2025 - Dec 2025</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="exp3Title">Java OOP, iOS Modules &amp; Testing</h4>
+                                    <div class="resume__step__sub" data-i18n="exp3Sub">Core Software &amp; iOS Customization</div>
+                                    <p class="resume__step__description" data-i18n="exp3Desc">
+                                        Launched <b>Module_IOS</b> utility, built Java projects (<b>Quan_Ly_Sinh_Vien</b>, Casio <b>Calculator_Project</b>, <b>jdice_team3</b>) and <b>web-testing</b>.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag">Module_IOS</span>
+                                        <span class="resume__step__tag">Java OOP</span>
+                                        <span class="resume__step__tag">Testing</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="resume__step">
+                                <div class="resume__step__icon"><i class="fa-solid fa-terminal"></i></div>
+                                <div class="resume__step__content">
+                                    <div class="resume__step__header">
+                                        <span class="resume__step__time">
+                                            <i class="fa-solid fa-calendar"></i>
+                                            <span data-i18n="exp4Time">Jun 2024 - Dec 2024</span>
+                                        </span>
+                                    </div>
+                                    <h4 class="resume__step__title" data-i18n="exp4Title">GitHub Start &amp; Core Foundations</h4>
+                                    <div class="resume__step__sub" data-i18n="exp4Sub">Joined GitHub @longrcb05 · DTU</div>
+                                    <p class="resume__step__description" data-i18n="exp4Desc">
+                                        Began coding journey on GitHub, mastering C/C++ fundamentals, Data Structures &amp; Algorithms, and Git version control workflows.
+                                    </p>
+                                    <div class="resume__step__tags">
+                                        <span class="resume__step__tag">C / C++</span>
+                                        <span class="resume__step__tag">DSA</span>
+                                        <span class="resume__step__tag">Git</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div style="font-size:0.9rem; color:#94a3b8;" data-i18n="cert2Issuer">Cisco Networking Academy</div>
-                        <img src="picture2.jpg" alt="AI4NE Certificate" class="cert-img">
                     </div>
                 </div>
-            </section>
+
+                <!-- Certificates Showcase -->
+                <div class="certificates__carousel reveal" id="certs">
+                    <h3 data-i18n="certsTitle">My Certificates</h3>
+                    <div class="certificates__wrapper">
+                        <button type="button" class="certificate__item" data-index="0" data-img="picture1.jpg">
+                            <div class="certificate__img-wrap">
+                                <img src="picture1.jpg" alt="Gemini Certified Student" loading="lazy" />
+                            </div>
+                            <div class="certificate__body">
+                                <h4 class="certificate__title" data-i18n="cert1Name">Gemini Certified Student</h4>
+                                <div class="certificate__meta-row">
+                                    <span class="certificate__issuer" data-i18n="cert1Issuer">Google for Education</span>
+                                    <span class="certificate__date">2025</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="certificate__item" data-index="1" data-img="picture2.jpg">
+                            <div class="certificate__img-wrap">
+                                <img src="picture2.jpg" alt="AI4NE Certificate" loading="lazy" />
+                            </div>
+                            <div class="certificate__body">
+                                <h4 class="certificate__title" data-i18n="cert2Name">Understanding AI and LLMs as a Network Engineer (AI4NE)</h4>
+                                <div class="certificate__meta-row">
+                                    <span class="certificate__issuer" data-i18n="cert2Issuer">Cisco Networking Academy</span>
+                                    <span class="certificate__date">2026</span>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SKILLS ==================== -->
+        <section class="section-block" id="skills">
+            <div class="container">
+                <h2 class="section__title" data-i18n="skillsTitle">My Skills</h2>
+
+                <div class="skills__content grid">
+                    <!-- Left: Tech Stack -->
+                    <div class="skills__area reveal">
+                        <h3 class="skills_title" data-i18n="techSkillsTitle">Tech Stack (GitHub)</h3>
+                        <div class="skills__box" id="githubStackGrid">
+                            <div class="skills__group">
+                                <div class="skills__data">
+                                    <i class="fa-solid fa-code"></i>
+                                    <div>
+                                        <h4 class="skills__name">TypeScript</h4>
+                                        <span class="skills__level" data-i18n="lvlTop1">Top #1 · GitHub</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-js"></i>
+                                    <div>
+                                        <h4 class="skills__name">JavaScript</h4>
+                                        <span class="skills__level" data-i18n="lvlTop2">Top #2 · GitHub</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-html5"></i>
+                                    <div>
+                                        <h4 class="skills__name">HTML5 &amp; CSS3</h4>
+                                        <span class="skills__level">Tailwind CSS</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-node-js"></i>
+                                    <div>
+                                        <h4 class="skills__name">Node.js</h4>
+                                        <span class="skills__level">Backend &amp; API</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-php"></i>
+                                    <div>
+                                        <h4 class="skills__name">PHP</h4>
+                                        <span class="skills__level">Web Backend</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="skills__group">
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-python"></i>
+                                    <div>
+                                        <h4 class="skills__name">Python</h4>
+                                        <span class="skills__level">AI &amp; FastAPI</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-java"></i>
+                                    <div>
+                                        <h4 class="skills__name">Java</h4>
+                                        <span class="skills__level">OOP &amp; Apps</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-solid fa-terminal"></i>
+                                    <div>
+                                        <h4 class="skills__name">C / C++</h4>
+                                        <span class="skills__level">Core &amp; DSA</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-solid fa-mobile-screen"></i>
+                                    <div>
+                                        <h4 class="skills__name">Dart / Flutter</h4>
+                                        <span class="skills__level">Mobile App</span>
+                                    </div>
+                                </div>
+                                <div class="skills__data">
+                                    <i class="fa-brands fa-git-alt"></i>
+                                    <div>
+                                        <h4 class="skills__name">Git &amp; GitHub</h4>
+                                        <span class="skills__level">CI/CD &amp; VCS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Top Languages on GitHub -->
+                    <div class="skills__area reveal">
+                        <h3 class="skills_title" data-i18n="profSkillsTitle">Top Languages on GitHub</h3>
+                        <div class="progress__group" id="githubLangList">
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-solid fa-code"></i> TypeScript</span>
+                                    <span class="progress__pct">56%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="56%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-brands fa-js"></i> JavaScript</span>
+                                    <span class="progress__pct">24%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="24%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-brands fa-python"></i> Python</span>
+                                    <span class="progress__pct">8%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="8%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-brands fa-java"></i> Java</span>
+                                    <span class="progress__pct">5%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="5%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-brands fa-html5"></i> HTML</span>
+                                    <span class="progress__pct">4%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="4%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress__data">
+                                <div class="progress__label">
+                                    <span><i class="fa-solid fa-layer-group"></i> <span data-i18n="langOther">Other</span></span>
+                                    <span class="progress__pct">3%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" data-width="3%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CONTACT ==================== -->
+        <section class="section-block" id="contact">
+            <div class="container">
+                <h2 class="section__title" data-i18n="contactTitle">Contact Me</h2>
+
+                <div class="contact__box_area">
+                    <div class="contact__box">
+                        <div class="contact__map-col">
+                            <div class="map">
+                                <iframe
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3834.110435404501!2d108.20716967591427!3d16.05975803968941!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314219b4239d8e51%3A0x96e408c6b0419760!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBEdXkgVMOibg!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+                                    width="100%"
+                                    height="100%"
+                                    style="border: 0;"
+                                    allowfullscreen=""
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    title="Duy Tan University Map, Da Nang">
+                                </iframe>
+                            </div>
+                        </div>
+
+                        <div class="contact__form-wrap">
+                            <h3 class="contact_title" data-i18n="contactFormTitle">Contact Form</h3>
+                            <form id="contact-form">
+                                <input id="name" name="name" type="text" placeholder="Full name" data-i18n-placeholder="phName" required />
+                                <input id="email" name="email" type="email" placeholder="Email address" data-i18n-placeholder="phEmail" required />
+                                <textarea id="message" name="message" rows="5" placeholder="Your message..." data-i18n-placeholder="phMsg" required></textarea>
+                                <button type="submit" class="see__more">
+                                    <span data-i18n="btnSendForm">Send me</span>
+                                    <i class="fa-solid fa-arrow-right arrow"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== NATIVE <dialog> CERTIFICATE MODAL ==================== -->
+    <dialog class="popup__dialog" id="certDialog" closedby="any" aria-labelledby="popupTitle">
+        <div class="popup__media">
+            <button type="button" class="popup__close" id="popupCloseBtn" aria-label="Close" autofocus>
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img class="popup__image" id="popupImage" src="" alt="" />
+            <div class="popup__navigation">
+                <button type="button" class="popup__prev" id="popupPrevBtn" aria-label="Previous certificate">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="popup__next" id="popupNextBtn" aria-label="Next certificate">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
         </div>
+        <div class="popup__info">
+            <h1 class="popup__title" id="popupTitle"></h1>
+            <div class="popup__meta">
+                <span class="popup__issuer" id="popupIssuer"></span>
+                <span class="popup__date" id="popupDate"></span>
+            </div>
+        </div>
+    </dialog>
 
-        <footer>
-            <p>© 2025 Nguyễn Nhật Long. Designed by longrcb05.</p>
-            <p style="margin-top: 5px; font-size: 0.8rem;" data-i18n="footerText">Cảm ơn bạn đã ghé thăm. Hẹn gặp lại nhé :D</p>
-        </footer>
+    <!-- ==================== AUTO-HIDE BOTTOM FLOATING NAVBAR ==================== -->
+    <nav class="navbar" aria-label="Quick navigation">
+        <div class="nav__menu" id="bottomMenu">
+            <button type="button" class="menu-hide-btn" id="menuHideBtn" aria-label="Hide navigation bar">
+                <i class="fa-solid fa-meteor"></i>
+            </button>
+            <ul class="nav__list">
+                <li class="nav__item">
+                    <a href="#home" class="nav__link active-link" aria-label="Home">
+                        <i class="fa-solid fa-house"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navHome">Home</div>
+                </li>
+                <li class="nav__item">
+                    <a href="#project" class="nav__link" aria-label="Projects">
+                        <i class="fa-solid fa-star"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navProject">Projects</div>
+                </li>
+                <li class="nav__item">
+                    <a href="#about" class="nav__link" aria-label="About">
+                        <i class="fa-solid fa-user"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navAbout">About</div>
+                </li>
+                <li class="nav__item">
+                    <a href="#resume" class="nav__link" aria-label="Resume">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navResume">Resume</div>
+                </li>
+                <li class="nav__item">
+                    <a href="#skills" class="nav__link" aria-label="Skills">
+                        <i class="fa-solid fa-book-open"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navSkills">Skills</div>
+                </li>
+                <li class="nav__item">
+                    <a href="#contact" class="nav__link" aria-label="Contact">
+                        <i class="fa-solid fa-comment-dots"></i>
+                    </a>
+                    <div class="nav-item__tooltip" data-i18n="navContact">Contact</div>
+                </li>
+            </ul>
+        </div>
+        <button type="button" class="menu-show-btn" id="menuShowBtn" aria-label="Show navigation bar">
+            <span class="bar-01"></span>
+            <span class="bar-02"></span>
+        </button>
+    </nav>
+
+    <!-- ==================== FLOATING AI CHATBOT ==================== -->
+    <aside class="chatbot-container" aria-label="Long AI Assistant">
+        <button type="button" id="chatbot-toggler" aria-label="Open Long AI chatbot">
+            <i class="fa-solid fa-robot icon-open"></i>
+            <i class="fa-solid fa-xmark icon-close"></i>
+        </button>
+
+        <div class="chatbot-popup" id="chatbotPopup">
+            <div class="chat-header">
+                <div class="header-info">
+                    <svg class="chatbot-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+                        <path d="M738.3 287.6H285.7c-59 0-106.8 47.8-106.8 106.8v303.1c0 59 47.8 106.8 106.8 106.8h81.5v111.1c0 .7.8 1.1 1.4.7l166.9-110.6 41.8-.8h117.4l43.6-.4c59 0 106.8-47.8 106.8-106.8V394.5c0-59-47.8-106.9-106.8-106.9zM351.7 448.2c0-29.5 23.9-53.5 53.5-53.5s53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5-53.5-23.9-53.5-53.5zm157.9 267.1c-67.8 0-123.8-47.5-132.3-109h264.6c-8.6 61.5-64.5 109-132.3 109zm110-213.7c-29.5 0-53.5-23.9-53.5-53.5s23.9-53.5 53.5-53.5 53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5zM867.2 644.5V453.1h26.5c19.4 0 35.1 15.7 35.1 35.1v121.1c0 19.4-15.7 35.1-35.1 35.1h-26.5zM95.2 609.4V488.2c0-19.4 15.7-35.1 35.1-35.1h26.5v191.3h-26.5c-19.4 0-35.1-15.7-35.1-35.1zM561.5 149.6c0 23.4-15.6 43.3-36.9 49.7v44.9h-30v-44.9c-21.4-6.5-36.9-26.3-36.9-49.7 0-28.6 23.3-51.9 51.9-51.9s51.9 23.3 51.9 51.9z" />
+                    </svg>
+                    <div>
+                        <h2 class="logo-text" data-i18n="chatTitle">Long AI Assistant</h2>
+                        <div class="chat-status-sub">
+                            <span class="chat-status-dot"></span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="close-chatbot" aria-label="Minimize chatbot">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="message bot-message">
+                    <svg class="bot-avatar" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+                        <path d="M738.3 287.6H285.7c-59 0-106.8 47.8-106.8 106.8v303.1c0 59 47.8 106.8 106.8 106.8h81.5v111.1c0 .7.8 1.1 1.4.7l166.9-110.6 41.8-.8h117.4l43.6-.4c59 0 106.8-47.8 106.8-106.8V394.5c0-59-47.8-106.9-106.8-106.9zM351.7 448.2c0-29.5 23.9-53.5 53.5-53.5s53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5-53.5-23.9-53.5-53.5zm157.9 267.1c-67.8 0-123.8-47.5-132.3-109h264.6c-8.6 61.5-64.5 109-132.3 109zm110-213.7c-29.5 0-53.5-23.9-53.5-53.5s23.9-53.5 53.5-53.5 53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5zM867.2 644.5V453.1h26.5c19.4 0 35.1 15.7 35.1 35.1v121.1c0 19.4-15.7 35.1-35.1 35.1h-26.5zM95.2 609.4V488.2c0-19.4 15.7-35.1 35.1-35.1h26.5v191.3h-26.5c-19.4 0-35.1-15.7-35.1-35.1zM561.5 149.6c0 23.4-15.6 43.3-36.9 49.7v44.9h-30v-44.9c-21.4-6.5-36.9-26.3-36.9-49.7 0-28.6 23.3-51.9 51.9-51.9s51.9 23.3 51.9 51.9z" />
+                    </svg>
+                    <div class="message-text">
+                        <p data-i18n="chatWelcome">Hi there! 👋 I'm Nguyen Nhat Long's AI assistant. Ask me anything about Long's education, skills, projects, or contact details!</p>
+                        <span class="message-time" data-i18n="justNow">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-suggestions">
+                <button type="button" class="chat-chip" data-prompt-en="Where does Long study?" data-prompt-vi="Long đang học ở trường nào?" data-i18n="chipEdu">🎓 Education</button>
+                <button type="button" class="chat-chip" data-prompt-en="What programming skills does Long have?" data-prompt-vi="Long có những kỹ năng lập trình nào?" data-i18n="chipSkills">💻 Skills</button>
+                <button type="button" class="chat-chip" data-prompt-en="Tell me about Long's projects" data-prompt-vi="Giới thiệu các dự án của Long" data-i18n="chipProjects">🚀 Projects</button>
+                <button type="button" class="chat-chip" data-prompt-en="How can I contact Long?" data-prompt-vi="Làm sao liên hệ với Long?" data-i18n="chipContact">📞 Contact</button>
+            </div>
+
+            <div class="chat-footer">
+                <form class="chat-form" id="chatForm">
+                    <input type="text" class="message-input" id="chatInput" placeholder="Type a message..." data-i18n-placeholder="chatPlaceholder" required autocomplete="off" />
+                    <button type="submit" id="send-message" aria-label="Send message">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastText"></span>
     </div>
 
-    <div class="chat-box" id="chatBox">
-        <div class="chat-header">
-            <span data-i18n="chatTitle">Chat với Long AI</span>
-            <i class="fas fa-times chat-close" onclick="closeChat()"></i>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer__copy">
+            <p>© <span id="year"></span> Design by <a href="https://github.com/longrcb05" target="_blank" rel="noopener noreferrer">longrcb05</a>.</p>
+            <div class="footer__sub" data-i18n="footerText">Thank you for visiting. See you again :D</div>
         </div>
-        <div class="chat-messages" id="chatMessages">
-            <div class="message bot-msg" data-i18n="chatWelcome">Chào bạn! Tôi là trợ lý ảo của Long. Tôi có thể giúp gì cho bạn?</div>
-        </div>
-        <div class="typing" id="typingIndicator"></div>
-        <div class="chat-input-area">
-            <input type="text" id="chatInput" class="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleEnter(event)">
-            <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
-        </div>
-    </div>
+    </footer>
 
-    <script>
-        // LOGIC SCROLL REVEAL (HIỆU ỨNG LƯỚT)
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, { threshold: 0.1 });
-
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-        // LOGIC SCROLL SPY
-        const sections = document.querySelectorAll("header, section");
-        const navLinks = {
-            home: document.getElementById('nav-home'),
-            about: document.getElementById('nav-about'),
-            education: document.getElementById('nav-education'),
-            skills: document.getElementById('nav-skills'),
-            projects: document.getElementById('nav-projects'),
-            certs: document.getElementById('nav-certs')
-        };
-
-        window.addEventListener("scroll", () => {
-            let current = "home";
-            sections.forEach(section => {
-                if (pageYOffset >= section.offsetTop - 300) { 
-                    current = section.getAttribute("id");
-                }
-            });
-            document.querySelectorAll('.task-item').forEach(item => {
-                if(item.id !== 'nav-chat') item.classList.remove('active');
-            });
-            const activeNav = document.getElementById('nav-' + current);
-            if (activeNav) activeNav.classList.add('active');
-        });
-
-        // LOGIC CHAT
-        const chatBox = document.getElementById('chatBox');
-        const chatBtn = document.getElementById('nav-chat');
-
-        function toggleChat(event) {
-            if (event) event.stopPropagation();
-            if (chatBox.style.display === 'flex') closeChat();
-            else openChat();
-        }
-
-        function openChat() {
-            chatBox.style.display = 'flex';
-            chatBtn.classList.add('active');
-            document.getElementById('chatInput').focus();
-        }
-
-        function closeChat() {
-            chatBox.style.display = 'none';
-            chatBtn.classList.remove('active');
-        }
-
-        document.addEventListener('click', function(event) {
-            if (chatBox.style.display === 'flex' && !chatBox.contains(event.target) && !chatBtn.contains(event.target)) {
-                closeChat();
-            }
-        });
-
-        // CẤU HÌNH AI
-        const HF_TOKEN = "hf_CbnEBMcoUhCzArYPBB1wyQoLqipLsggFiO"; 
-        const API_URL = "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-Coder-32B-Instruct";
-
-        const contextPrompt = `
-            You are an AI assistant for Nguyen Nhat Long.
-            Long's Profile:
-            - Name: Nguyen Nhat Long, student at Duy Tan University.
-            - Role: Software Engineer.
-            - Skills: Java (80%), C++ (70%), HTML/CSS (65%).
-            - Projects: Student Management (Java), iOS Crack Module.
-            - Certificates: Gemini Certified Student (Google), AI & LLMs (Cisco).
-            - Contact: longrcb01@gmail.com, Phone: 0886557205.
-            
-            Instructions:
-            1. Answer politely and concisely.
-            2. Reply in the same language as the user (Vietnamese/English).
-        `;
-
-        // CANVAS
-        const canvas = document.getElementById('canvas-bg');
-        const ctx = canvas.getContext('2d');
-        let particlesArray = [];
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        window.addEventListener('resize', function() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2 + 0.5;
-                this.speedX = Math.random() * 0.5 - 0.25;
-                this.speedY = Math.random() * 0.5 - 0.25;
-                this.opacity = Math.random() * 0.5 + 0.1;
-            }
-            update() {
-                this.y += this.speedY; this.x += this.speedX;
-                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
-                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
-            }
-            draw() {
-                ctx.fillStyle = 'rgba(14, 165, 233,' + this.opacity + ')';
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
-            }
-        }
-
-        function initParticles() { for (let i = 0; i < 60; i++) particlesArray.push(new Particle()); }
-        initParticles();
-
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw();
-            }
-            requestAnimationFrame(animateParticles);
-        }
-        animateParticles();
-
-        // LOADING & ANIMATION
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                document.body.classList.add('loaded');
-                const bars = document.querySelectorAll('.progress-bar');
-                bars.forEach(bar => { bar.style.width = bar.getAttribute('data-width'); });
-                const savedLang = localStorage.getItem('selectedLang');
-                if (savedLang === 'en') { toggleLanguage(true); }
-            }, 600);
-        });
-
-        function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
-
-        async function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const message = input.value.trim();
-            if (message === "") return;
-
-            appendMessage(message, 'user-msg');
-            input.value = '';
-
-            const typingIndicator = document.getElementById('typingIndicator');
-            typingIndicator.innerText = "AI đang trả lời...";
-            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
-
-            try {
-                const responseText = await callHuggingFaceAI(message);
-                appendMessage(responseText, 'bot-msg');
-            } catch (error) {
-                console.error(error);
-                appendMessage(`⚠️ Lỗi: ${error.message}. Thử lại sau 20s nhé!`, 'bot-msg');
-            } finally {
-                typingIndicator.innerText = "";
-            }
-        }
-
-        async function callHuggingFaceAI(userMessage) {
-            const prompt = `<|im_start|>system\n${contextPrompt}<|im_end|>\n<|im_start|>user\n${userMessage}<|im_end|>\n<|im_start|>assistant\n`;
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: { "Authorization": `Bearer ${HF_TOKEN}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ inputs: prompt, parameters: { return_full_text: false, max_new_tokens: 500, temperature: 0.7 } })
-            });
-            const data = await response.json();
-            if (data.error) {
-                if (data.error.includes("loading")) return "AI đang khởi động (mất khoảng 20s). Bạn đợi chút rồi chat lại nhé!";
-                throw new Error(data.error);
-            }
-            return data[0].generated_text;
-        }
-
-        function appendMessage(text, className) {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${className}`;
-            let formattedText = text.replace(/\n/g, "<br>").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>"); 
-            msgDiv.innerHTML = formattedText;
-            document.getElementById('chatMessages').appendChild(msgDiv);
-            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
-        }
-
-        // --- ĐA NGÔN NGỮ ---
-        const translations = {
-            vi: {
-                greeting: "Xin chào, tôi là", role: "Tôi là một Software Engineer và đang theo học tại Đại học Duy Tân",
-                contactBtn: "Liên Hệ Ngay", aboutTitle: "Giới Thiệu",
-                aboutText: "Tôi có niềm đam mê liên quan đến các công nghệ và lập trình. Tôi luôn chủ động tìm hiểu, học hỏi và khám phá sâu hơn về cấu trúc cũng như cách vận hành của các hệ thống công nghệ.",
-                eduTitle: "Quá trình học tập",
-                edu1Time: "2023 - Nay", edu1School: "Đại học Duy Tân", edu1Desc: "Chuyên ngành: Kỹ thuật Phần mềm. Tìm hiểu và phát triển tất cả về phần mềm",
-                edu2Time: "2020 - 2023", edu2School: "Trường THPT Phan Đình Phùng", edu2Desc: "Hoàn thành chương trình phổ thông.",
-                edu3Time: "2016 - 2020", edu3School: "Trường THCS Số 1 Nam Lý", edu3Desc: "Hoàn thành chương trình THCS.",
-                edu4Time: "2011 - 2016", edu4School: "Trường TH Số 2 Nam Lý", edu4Desc: "Học tập và rèn luyện nền tảng.",
-                skillsTitle: "Kỹ Năng", projectsTitle: "Dự Án Nổi Bật",
-                proj1Name: "🎓 Quản Lý Sinh Viên", proj1Desc: "Hệ thống quản lý thông tin và điểm số sinh viên.", btnSource: "Xem Code",
-                proj2Name: "📱 Module Crack iOS", proj2Desc: "Module hỗ trợ tùy biến và can thiệp ứng dụng iOS.",
-                proj3Name: "🚌 Website Nhà Xe Hải Hà", proj3Desc: "Trang web giới thiệu dịch vụ vận tải hành khách và đặt vé trực tuyến.",
-                certsTitle: "Chứng Chỉ", cert1Name: "📜 Gemini Certified Student", cert1Issuer: "Google for Education",
-                cert2Name: "📜 Hiểu về Trí tuệ Nhân tạo và Mô hình LLM dành cho Kỹ sư Mạng (AI4NE)", cert2Issuer: "Cisco Networking Academy",
-                footerText: "Cảm ơn bạn đã ghé thăm. Hẹn gặp lại nhé :D", btnText: "EN", chatTitle: "Chat với Long AI", chatWelcome: "Chào bạn! Tôi là trợ lý ảo của Long. Tôi có thể giúp gì cho bạn?",
-                tooltipHome: "Trang chủ", tooltipAbout: "Giới thiệu", tooltipEdu: "Học vấn", tooltipSkills: "Kỹ năng", tooltipProj: "Dự án", tooltipCerts: "Chứng chỉ", tooltipChat: "Chat AI"
-            },
-            en: {
-                greeting: "Hello, I am", role: "I am a Software Engineer and currently studying at Duy Tan University",
-                contactBtn: "Contact Me", aboutTitle: "About Me",
-                aboutText: "I have a passion for technology and programming. I always proactively learn and explore deeper into the structure and operation of technological systems.",
-                eduTitle: "Education Journey",
-                edu1Time: "2023 - Present", edu1School: "Duy Tan University", edu1Desc: "Major: Software Engineering. Learning and developing software solutions.",
-                edu2Time: "2020 - 2023", edu2School: "Phan Dinh Phung High School", edu2Desc: "Completed high school education.",
-                edu3Time: "2016 - 2020", edu3School: "Nam Ly Secondary School No.1", edu3Desc: "Completed secondary education.",
-                edu4Time: "2011 - 2016", edu4School: "Nam Ly Primary School No.2", edu4Desc: "Built foundational knowledge.",
-                skillsTitle: "Skills", projectsTitle: "Featured Projects",
-                proj1Name: "🎓 Student Management", proj1Desc: "System for managing student information and scores.", btnSource: "View Code",
-                proj2Name: "📱 iOS Crack Module", proj2Desc: "Module supporting iOS app customization and intervention.",
-                proj3Name: "🚌 Hai Ha Bus Website", proj3Desc: "Website for passenger transport services and online ticket booking.",
-                certsTitle: "Certificates", cert1Name: "📜 Gemini Certified Student", cert1Issuer: "Google for Education",
-                cert2Name: "📜 Understanding AI and LLMs as a Network Engineer (AI4NE)", cert2Issuer: "Cisco Networking Academy",
-                footerText: "Thank you for visiting. See you again :D", btnText: "VN", chatTitle: "Chat with Long AI", chatWelcome: "Hi there! I'm Long's virtual assistant. How can I help you?",
-                tooltipHome: "Home", tooltipAbout: "About", tooltipEdu: "Education", tooltipSkills: "Skills", tooltipProj: "Projects", tooltipCerts: "Certificates", tooltipChat: "AI Chat"
-            }
-        };
-
-        let currentLang = 'vi';
-        function toggleLanguage() {
-            currentLang = currentLang === 'vi' ? 'en' : 'vi';
-            const content = translations[currentLang];
-            document.querySelectorAll('[data-i18n]').forEach(el => el.innerHTML = content[el.getAttribute('data-i18n')]);
-            document.getElementById('chatInput').placeholder = currentLang === 'vi' ? "Nhập tin nhắn..." : "Type a message...";
-            
-            // Cập nhật Tooltip Taskbar
-            document.getElementById('nav-home').setAttribute('data-tooltip', content.tooltipHome);
-            document.getElementById('nav-about').setAttribute('data-tooltip', content.tooltipAbout);
-            document.getElementById('nav-education').setAttribute('data-tooltip', content.tooltipEdu);
-            document.getElementById('nav-skills').setAttribute('data-tooltip', content.tooltipSkills);
-            document.getElementById('nav-projects').setAttribute('data-tooltip', content.tooltipProj);
-            document.getElementById('nav-certs').setAttribute('data-tooltip', content.tooltipCerts);
-            document.getElementById('nav-chat').setAttribute('data-tooltip', content.tooltipChat);
-        }
-    </script>
+    <script src="./dist/main.js" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js --watch --servedir=. --serve=5173",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js && node scripts/prepare-public.mjs",
     "watch": "esbuild src/main.ts --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/main.js --watch"
   },
   "devDependencies": {
